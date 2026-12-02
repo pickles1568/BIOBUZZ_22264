@@ -16,6 +16,8 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.panels.Panels;
 import com.bylazar.telemetry.PanelsTelemetry;
+import com.qualcomm.robotcore.hardware.Servo;
+
 import org.firstinspires.ftc.teamcode.helpers.Button;
 
 @Configurable
@@ -29,29 +31,38 @@ public class Turret {
     public DcMotorEx Flywheel;
     private PanelsTelemetry panelsTelemetry = PanelsTelemetry.INSTANCE;
 
-    public CRServo kicker;
 
     double lastEncoderPosition;
     long lastTimeNano;
 
-    public double highVel = 6000;
-    public double lowVel = 100;
+    double testingVel;
 
     // Made public so the tuner OpMode can display them in telemetry
     public double curTargetVel = 0;
     public static double F = 11.0;
     public static double P = 70.0;
 
-    public boolean IsShooting = false;
+    Servo Gate;
+    public double openPos;
+    public double closePos;
 
-    public Turret(DcMotorEx Flywheel, CRServo kicker, boolean isReverse, double defaultRPM) {
+    public boolean IsShooting = false;
+    public boolean IsOpen = false;
+
+    public Turret(DcMotorEx Flywheel,  boolean isReverse, double  defaultRPM, Servo gate, double openPos, double closePos) {
         this.Flywheel = Flywheel;
-        this.kicker = kicker;
         this.defaultRPM = defaultRPM;
 
+        this.Gate = gate;
+        this.openPos = openPos;
+        this.closePos = closePos;
+
+        Gate.setPosition(closePos);
+
         if (isReverse){
-            kicker.setDirection(DcMotorSimple.Direction.REVERSE);
+            Flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
         }
+
         lastEncoderPosition = Flywheel.getCurrentPosition();
         Flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         Flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
@@ -62,14 +73,17 @@ public class Turret {
     }
 
 
+    public Command OpenGate = instant(() -> {Gate.setPosition(openPos); IsOpen = true;});
+    public Command CloseGate = instant(() -> {Gate.setPosition(closePos); IsOpen = false;});
+
 
     public void updateVel(){
-        if (curTargetVel == 0) { //this avoids the motor breaking
-            Flywheel.setVelocity(0);
-            Flywheel.setPower(0);
-        } else {
-            Flywheel.setVelocity(curTargetVel);
-        }
+    if (curTargetVel == 0) { //this avoids the motor breaking
+        Flywheel.setVelocity(0);
+        Flywheel.setPower(0);
+    } else {
+        Flywheel.setVelocity(curTargetVel);
+    }
     }
 
     public double[] getTelemData() {
@@ -91,12 +105,6 @@ public class Turret {
         lastTimeNano = now;
 
         return (delta / encoderResolutionTPR) / dt * 60.0;
-    }
-
-    public void STOP() { curTargetVel = 0; Flywheel.setPower(0); Flywheel.setVelocity(0); }
-
-    public double getEncoder() {
-        return Flywheel.getCurrentPosition();
     }
 
     double CurVel;
@@ -153,57 +161,20 @@ public class Turret {
 
     public Command StopFlywheel = instant(() -> { curTargetVel = 0; IsShooting = false; });
 
-//New code
-    public boolean IsKicking = false;
-    public boolean KickRequested = false;   // true while a kick is queued or running
-
-    public Command StartKicking = instant(() -> {
-        if (IsShooting) { kicker.setPower(1); IsKicking = true; }
-    }).requiring(kicker);
-
-    public Command StopKicking = instant(() -> {
-        kicker.setPower(0);
-        IsKicking = false;
-        KickRequested = false;
-    }).requiring(kicker);
-
-    public boolean atSpeed() {
-        return IsShooting && curTargetVel > 0
-                && Math.abs(curTargetVel - Flywheel.getVelocity()) <= tolerance;
-    }
-
-    // Used by the X toggle: queue a kick, wait for speed, then kick (unless cancelled)
-    public Command WaitUntilAtSpeed = Command.build()
-            .setExecute(() -> {})
-            .setDone(() -> !IsShooting || !KickRequested || atSpeed());
-
-    public Command KickIfRequested = instant(() -> {
-        if (IsShooting && KickRequested) { kicker.setPower(1); IsKicking = true; }
-    }).requiring(kicker);
-
-    public Command KickWhenReady = sequential(
-            instant(() -> KickRequested = true),
-            WaitUntilAtSpeed,
-            KickIfRequested);
-
-    // Failsafe: kicks no matter what (ignores speed and IsShooting)
-    public Command ForceKick = instant(() -> { kicker.setPower(1); IsKicking = true; }).requiring(kicker);
-
 
     public Command WaitForSpeed = Command.build()
             .setExecute(() -> {})
             .setDone(() -> !IsShooting || Math.abs(curTargetVel - Flywheel.getVelocity()) <= tolerance); //finishes when interupted or we are within tolerance
 
-    public Command StartShooting = sequential(SpinUp, WaitForSpeed, StartKicking);
-    public Command StopShooting  = parallel(StopFlywheel, StopKicking);
+    public Command StartShooting = sequential(SpinUp, WaitForSpeed);
+    public Command StopShooting  = parallel(StopFlywheel);
 
 
+
+
+    //Testing scripts
     public void testSpinUp(){
-        if(curTargetVel == highVel){
-            curTargetVel = lowVel;
-        } else {
-            curTargetVel = highVel;
-        }
+        curTargetVel = testingVel;
     }
     private final Button.ButtonSimple btnDpadUp = new Button.ButtonSimple();
     private final Button.ButtonSimple btnDpadDown = new Button.ButtonSimple();
@@ -223,7 +194,7 @@ public class Turret {
         if (btnRightBumper.wasJustPressed(gamepad.right_bumper)){ tuneHigh(-1); updateTune(); }
         if (btnX.wasJustPressed(gamepad.x))                     { incrementStep(); }
         if (btnA.wasJustPressed(gamepad.a))                     { testSpinUp(); }
-        if (gamepad.b)                                          { kicker.setPower(1);}else{ kicker.setPower(0);}
+//        if (gamepad.b)                                          { kicker.setPower(1);}else{ kicker.setPower(0);}
 
         updateVel();
     }
@@ -237,7 +208,7 @@ public class Turret {
     public void tuneP(int mult){
         P += stepSizes[stepIndex] * mult;
     }
-    public void tuneHigh(int mult){highVel += stepSizes[stepIndex] * mult;}
+    public void tuneHigh(int mult){testingVel += stepSizes[stepIndex] * mult;}
     public void updateTune(){
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0.0, 0.0, F);
         Flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
@@ -259,6 +230,6 @@ public class Turret {
         telemetry.addData("Actual Velocity (ticks/s)", telemData[0]);
         telemetry.addData("Error (Target - Actual)", telemData[1]);
         telemetry.addData("Calculated RPM", getRPM());
-        telemetry.addData("Target HighVel", highVel);
+        telemetry.addData("Target Testing Vel", testingVel);
     }
 }

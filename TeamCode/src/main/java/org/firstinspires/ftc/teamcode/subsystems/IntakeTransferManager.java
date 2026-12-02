@@ -6,6 +6,7 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Servo;
 
 public class IntakeTransferManager {
     DcMotor Intake;
@@ -13,9 +14,18 @@ public class IntakeTransferManager {
     boolean Collecting = false;
     boolean Expelling = false;
 
-    public IntakeTransferManager(DcMotor Intake, DcMotor Transfer) {
+    double HarvesterDownPos = 1;
+    double HarvesterUpPos = 0;
+    boolean isHarvesterUp= true;
+
+    Servo FlowerHarvester;
+
+    public IntakeTransferManager(DcMotor Intake, DcMotor Transfer, Servo FlowerHarvester) {
         this.Intake = Intake;
         this.Transfer = Transfer;
+        this.FlowerHarvester = FlowerHarvester;
+
+        this.FlowerHarvester.setPosition(HarvesterUpPos);
 
         Intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         Transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -28,8 +38,14 @@ public class IntakeTransferManager {
     Command ReveseIntakeAndTransfer = instant(() -> {Intake.setPower(-1); Transfer.setPower(-1); Collecting = false; Expelling = true;});
     Command ReveseIntake = instant(() -> {Intake.setPower(-1); Collecting = false; Expelling = true;});
 
-    Command ActivateTransfer = instant(() -> {Transfer.setPower(1);}).requiring(Transfer);
-    Command StopTransfer = instant(() -> {Transfer.setPower(0);}).requiring(Transfer);
+    public Command LowerHarvester = instant(() -> {FlowerHarvester.setPosition(HarvesterDownPos); isHarvesterUp = false;}).requiring(FlowerHarvester);
+    public Command RaiseHarvester = instant(() -> {FlowerHarvester.setPosition(HarvesterUpPos); isHarvesterUp = true;}).requiring(FlowerHarvester);
+
+    public Command toggleHarvester = conditional(
+            () -> isHarvesterUp,
+            LowerHarvester,
+            RaiseHarvester
+    ).requiring(FlowerHarvester);
 
     public Command toggleIntakeMode = conditional(
             () -> Collecting,
@@ -43,18 +59,15 @@ public class IntakeTransferManager {
             ReveseIntake
     ).requiring(Intake);
 
-
     public Command toggleReverseIntakeMode = conditional(
             () -> Expelling,
             StopCollecting,
             ReveseIntakeAndTransfer
     ).requiring(Intake, Transfer);
-
     public Command startTransfer = instant(() -> {
         Transfer.setPower(1);
-    });
-    public Command stopTraransfer = instant(() -> {
+    }).requiring(Transfer);
+    public Command stopTransfer = instant(() -> {
         Transfer.setPower(0);
-    });
-
+    }).requiring(Transfer);
 }

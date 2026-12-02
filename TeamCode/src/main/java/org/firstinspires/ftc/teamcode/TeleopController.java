@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 
-
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -19,6 +18,7 @@ public class TeleopController {
     private final Button driverA;
     private final Button driverB;
     private final Button driverX;
+    private final Button driverY;
     private final Button driverLBump;
     private final Button driverRBump;
     private final Button driverResetHeading;
@@ -42,9 +42,10 @@ public class TeleopController {
         this.driverA = new Button(() -> gamepad1.a);
         this.driverB = new Button(() -> gamepad1.b);
         this.driverX = new Button(() -> gamepad1.x);
+        this.driverY = new Button(() -> gamepad1.y);
         this.driverLBump = new Button(() -> gamepad1.left_bumper);
         this.driverRBump = new Button(() -> gamepad1.right_bumper);
-        this.driverResetHeading = new Button(() -> gamepad1.back || gamepad1.options);
+        this.driverResetHeading = new Button(() -> gamepad1.back);
 
         //Shooter Button Binding
         this.shooterB = new Button(() -> gamepad2.b);
@@ -61,6 +62,7 @@ public class TeleopController {
         if (driverA.wasJustPressed()) {            schedule(robot.IntakeManager.toggleIntakeMode);}
         if (driverB.wasJustPressed()) {            schedule(robot.IntakeManager.toggleReverseIntakeMode);}
         if (driverX.wasJustPressed()) {            schedule(robot.IntakeManager.toggleReverseIntake);}
+        if (driverY.wasJustPressed()) {            schedule(robot.IntakeManager.toggleHarvester);}
 
         // Reset heading for field-centric mode
         if (driverResetHeading.wasJustPressed()) {
@@ -68,7 +70,7 @@ public class TeleopController {
             headingOffset = follower.pose().heading();
         }
 
-        double teleopScale = (driverLBump.isHeld() || driverRBump.isHeld()) ? 1.0 : 2.0;
+        double teleopScale = (driverLBump.isHeld() || driverRBump.isHeld()) ? 0.75 : 2.0;
         double forward = teleopScale * -gamepad1.left_stick_y;
         double lateral = teleopScale * gamepad1.left_stick_x;
         double turn    = teleopScale * -gamepad1.right_stick_x;
@@ -83,7 +85,7 @@ public class TeleopController {
         // Handle operator/shooter controls
         robot.aimSystem.manualInfluence = gamepad2.left_stick_x;
         if (shooterB.wasJustPressed())    schedule(robot.ToggleSpinUp);
-        if (shooterX.wasJustPressed())    schedule(robot.ToggleKick);
-        if (shooterBack.wasJustPressed()) schedule(robot.ToggleForceKick);
+        if (shooterX.wasJustPressed())    schedule(robot.ToggleGate);
+//        if (shooterBack.wasJustPressed()) schedule(robot.ToggleForceKick);
     }
 }

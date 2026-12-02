@@ -41,10 +41,12 @@ public class Robot {
     public Command StartShooting;
     public Command StopShooting;
     public Command ToggleSpinUp;
-    public Command ToggleKick;
-    public Command ToggleForceKick;
 
-    public Servo NectarGate;
+//    public Command ToggleKick;
+//    public Command ToggleForceKick;
+
+    public  Command ToggleGate;
+
     public  double NectarGateSecondPos= 0.3;
     public  double NectarGateFirstPos= 0.1;
 
@@ -57,17 +59,20 @@ public class Robot {
         this.IsRedAlliance = IsRedAlliance;
         this.hwMap = hwMap;
 
-        NectarGate = hwMap.get(Servo.class, "nectarGate");
-        NectarGate.setPosition(NectarGateFirstPos);
-
         IntakeManager = new IntakeTransferManager(
                 hwMap.get(DcMotor.class, "intake"),
-                hwMap.get(DcMotor.class, "transfer"));
+                hwMap.get(DcMotor.class, "transfer"),
+                hwMap.get(Servo.class, "flower"));
 
-        PollenTurret = new Turret(hwMap.get(DcMotorEx.class, "PollenTurret"), hwMap.get(CRServo.class, "pollenKicker"), false, 3350);
-        NectarTurret = new Turret(hwMap.get(DcMotorEx.class, "NectarTurret"), hwMap.get(CRServo.class, "nectarKicker"), true, 3550);
+        PollenTurret = new Turret(hwMap.get(DcMotorEx.class, "PollenTurret"),false, 3400,
+                                  hwMap.get(Servo.class, "pollenGate"),  0, 10);
 
-        aimSystem = new AimSystem(hwMap.get(CRServo.class, "Swivel"), hwMap.get(AnalogInput.class, "SwivelTurn"), hwMap.get(Limelight3A.class, "limelight"), IsRedAlliance);
+        NectarTurret = new Turret(hwMap.get(DcMotorEx.class, "NectarTurret"), true, 3550,
+                                  hwMap.get(Servo.class, "nectarGate"),  0, 10);
+
+        aimSystem = new AimSystem(hwMap.get(CRServo.class, "Swivel"),
+                                  hwMap.get(AnalogInput.class, "SwivelTurn"),
+                                  hwMap.get(Limelight3A.class, "limelight"), IsRedAlliance);
 
         aimSystem.setStartAngle(StartingAngle);
 
@@ -75,9 +80,8 @@ public class Robot {
 
 
         Command spinUpAll = parallel(PollenTurret.SpinUp, NectarTurret.SpinUp);
-        Command kickAll = parallel(PollenTurret.KickWhenReady, NectarTurret.KickWhenReady, IntakeManager.startTransfer, instant(() -> {NectarGate.setPosition(NectarGateSecondPos);}));
-        Command forceKickAll = parallel(PollenTurret.ForceKick, NectarTurret.ForceKick, IntakeManager.startTransfer, instant(() -> {NectarGate.setPosition(NectarGateSecondPos);}));
-        Command stopKickAll = parallel(PollenTurret.StopKicking, NectarTurret.StopKicking, IntakeManager.stopTraransfer, instant(() -> {NectarGate.setPosition(NectarGateFirstPos);}));
+        Command openAll = parallel(PollenTurret.OpenGate, NectarTurret.OpenGate, IntakeManager.startTransfer);
+       Command closeAll = parallel(PollenTurret.CloseGate, NectarTurret.CloseGate, IntakeManager.stopTransfer);
 
 
         StartShooting = parallel(PollenTurret.StartShooting, NectarTurret.StartShooting);
@@ -89,9 +93,9 @@ public class Robot {
                 race(
                         parallel(PollenTurret.WaitForSpeed, NectarTurret.WaitForSpeed),
                         waitMs((long) 5000)),      // moves on at speed, or after the timeout
-                parallel(kickAll),
+//                parallel(kickAll),
                 waitMs(5000),                                  // time to feed the balls, tune this
-                StopShooting, stopKickAll
+                StopShooting//, stopKickAll
         );
 
 
@@ -99,12 +103,12 @@ public class Robot {
         ToggleSpinUp = conditional(() -> PollenTurret.IsShooting, StopShooting, spinUpAll);
 
         // X: start a (speed-gated) kick, or stop kicking / cancel a queued kick
-        ToggleKick = conditional(
-                () -> PollenTurret.IsKicking || PollenTurret.KickRequested,
-                stopKickAll, kickAll);
+        ToggleGate = conditional(
+                () -> PollenTurret.IsOpen || PollenTurret.IsOpen,
+                closeAll, openAll);
 
         // Back: failsafe raw kick toggle,
-        ToggleForceKick = conditional(() -> PollenTurret.IsKicking, stopKickAll, forceKickAll);
+//        ToggleForceKick = conditional(() -> PollenTurret.IsKicking, stopKickAll, forceKickAll);
     }
     public Robot(HardwareMap hwMap) {this(hwMap, true);} //if no boolean passed in assume true
 

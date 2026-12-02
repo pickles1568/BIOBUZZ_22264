@@ -5,6 +5,7 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.Servo;
 
 @Configurable
 public class AimSystem {
@@ -94,7 +95,6 @@ public class AimSystem {
         lastRawServoDeg = raw;
     }
     // AimSystem
-    public static double savedAngle = 0;   // survives between OpModes (static)
     private double startOffsetDeg = 0;
 
     public void setStartAngle(double deg) { startOffsetDeg = deg; }
@@ -112,8 +112,6 @@ public class AimSystem {
         else{return -1;}
     }
 
-    public boolean isFlipping() { return flipping; }
-    public double getFlipTarget() { return flipTarget; }
 
     public void update() {
         updateEncoder();
