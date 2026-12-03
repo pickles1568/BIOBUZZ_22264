@@ -1,21 +1,15 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
-import com.bylazar.battery.PanelsBattery;
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.Command;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-import com.bylazar.configurables.annotations.Configurable;
-import com.bylazar.panels.Panels;
-import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.helpers.Button;
@@ -23,13 +17,12 @@ import org.firstinspires.ftc.teamcode.helpers.Button;
 @Configurable
 public class Turret {
 
-    public double defaultRPM = 3400;   // USED ALWAYS IN CURRENT CODE
+    public double defaultRPM;
 
     final double encoderResolutionTPR = 28.0;
     final double MaxRPM = 6000;
 
     public DcMotorEx Flywheel;
-    private PanelsTelemetry panelsTelemetry = PanelsTelemetry.INSTANCE;
 
 
     double lastEncoderPosition;
@@ -107,39 +100,11 @@ public class Turret {
         return (delta / encoderResolutionTPR) / dt * 60.0;
     }
 
-    double CurVel;
-    double Error;
     double tolerance = 50;
 
-    public Command DoFlywheel = Command.build()
-            .setStart(() -> {
-                curTargetVel = getShootVel();
-                updateVel();
-            })
-            .setExecute(() -> {
-                CurVel = Flywheel.getVelocity();
-                Error = curTargetVel - CurVel;
-                updateVel();
-            })
-            .setDone(() -> {
-                return Math.abs(Error) <= tolerance;
-            })
-            .requiring(Flywheel);
-
-    public Command RunFlywheel = Command.build()
-            .setStart(() -> {
-                curTargetVel = getShootVel();
-            })
-            .setExecute(() -> {
-                updateVel();
-            })
-            .setDone(() -> false)
-            .requiring(Flywheel);
 
 
-
-    //slop slop slop
-    // RPM requested by the aim system. 0 means "   Idk", so highVel.
+    // RPM requested by the aim system.
     public double aimRPM = 0;
 
     public void setAimRPM(double rpm) { aimRPM = rpm; }
@@ -156,7 +121,7 @@ public class Turret {
         if (IsShooting) curTargetVel = getShootVel();
     }
 
-    //public Command SpinUp = instant(() -> { curTargetVel = highVel; IsShooting = true; });
+
     public Command SpinUp = instant(() -> { curTargetVel = getShootVel(); IsShooting = true; });
 
     public Command StopFlywheel = instant(() -> { curTargetVel = 0; IsShooting = false; });
@@ -164,7 +129,7 @@ public class Turret {
 
     public Command WaitForSpeed = Command.build()
             .setExecute(() -> {})
-            .setDone(() -> !IsShooting || Math.abs(curTargetVel - Flywheel.getVelocity()) <= tolerance); //finishes when interupted or we are within tolerance
+            .setDone(() -> !IsShooting || Math.abs(curTargetVel - Flywheel.getVelocity()) <= tolerance); //finishes when interrupted or we are within tolerance
 
     public Command StartShooting = sequential(SpinUp, WaitForSpeed);
     public Command StopShooting  = parallel(StopFlywheel);
@@ -182,7 +147,6 @@ public class Turret {
     private final Button.ButtonSimple btnDpadRight = new Button.ButtonSimple();
     private final Button.ButtonSimple btnX = new Button.ButtonSimple();
     private final Button.ButtonSimple btnA = new Button.ButtonSimple();
-    private final Button.ButtonSimple btnB = new Button.ButtonSimple();
     private final Button.ButtonSimple btnLeftBumper = new Button.ButtonSimple();
     private final Button.ButtonSimple btnRightBumper = new Button.ButtonSimple();
     public void handleTuningInput(com.qualcomm.robotcore.hardware.Gamepad gamepad) {

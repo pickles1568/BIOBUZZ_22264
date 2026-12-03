@@ -35,8 +35,8 @@ public class IntakeTransferManager {
 
     public Command StartCollecting = instant(() -> {Intake.setPower(1); Transfer.setPower(1); Collecting = true; Expelling = false;}).requiring(Intake, Transfer);
     public Command StopCollecting = instant(() -> {Intake.setPower(0); Transfer.setPower(0); Collecting = false; Expelling = false;}).requiring(Intake, Transfer);
-    Command ReveseIntakeAndTransfer = instant(() -> {Intake.setPower(-1); Transfer.setPower(-1); Collecting = false; Expelling = true;});
-    Command ReveseIntake = instant(() -> {Intake.setPower(-1); Collecting = false; Expelling = true;});
+    Command ReverseIntakeAndTransfer = instant(() -> {Intake.setPower(-1); Transfer.setPower(-1); Collecting = false; Expelling = true;});
+    Command ReverseIntake = instant(() -> {Intake.setPower(-1); Collecting = false; Expelling = true;});
 
     public Command LowerHarvester = instant(() -> {FlowerHarvester.setPosition(HarvesterDownPos); isHarvesterUp = false;}).requiring(FlowerHarvester);
     public Command RaiseHarvester = instant(() -> {FlowerHarvester.setPosition(HarvesterUpPos); isHarvesterUp = true;}).requiring(FlowerHarvester);
@@ -56,18 +56,14 @@ public class IntakeTransferManager {
     public Command toggleReverseIntake = conditional(
             () -> Expelling,
             StopCollecting,
-            ReveseIntake
+            ReverseIntake
     ).requiring(Intake);
 
     public Command toggleReverseIntakeMode = conditional(
             () -> Expelling,
             StopCollecting,
-            ReveseIntakeAndTransfer
+            ReverseIntakeAndTransfer
     ).requiring(Intake, Transfer);
-    public Command startTransfer = instant(() -> {
-        Transfer.setPower(1);
-    }).requiring(Transfer);
-    public Command stopTransfer = instant(() -> {
-        Transfer.setPower(0);
-    }).requiring(Transfer);
+    public Command startTransfer = instant(() -> Transfer.setPower(1)).requiring(Transfer);
+    public Command stopTransfer = instant(() -> Transfer.setPower(0)).requiring(Transfer);
 }

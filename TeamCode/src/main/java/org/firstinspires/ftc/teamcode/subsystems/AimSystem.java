@@ -5,18 +5,16 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.Servo;
 
 @Configurable
 public class AimSystem {
 
     //EXPORTS
     public boolean CanSeeHive;
-    public float AngleToShoot;
     public float DistanceToShoot;
     public float ReqRPM;
 
-    // ---- Tunables (Panels can edit these live) ----
+    // ---- Tunable (Panels can edit these live) ----
     public static double encoderRangeDeg = 180;  // servo-shaft degrees covered by one full 0-3.3V sweep (Axon wraps every 180)
     public static double gearRatio = 2.5;        // servo SHAFT rotations per 1 turret rotation (5 encoder wraps per turret turn)
     public static double encoderDirection = -1;   // set to -1 if the angle counts down when the turret turns "positive"
@@ -47,7 +45,7 @@ public class AimSystem {
     // Encoder unwrapping state
     private double lastRawServoDeg;
     private double unwrappedServoDeg;
-    private double servoDegAtStart;
+    private final double servoDegAtStart;
 
     // Flip state
     private boolean flipping = false;
@@ -231,9 +229,6 @@ public class AimSystem {
         Swivel.setPower(Power);
     }
 
-    public float CalcRPM(float distance){
-        return 1700;   // TODO - replace w/ Trey's math
-    }
 
     public void stop() {Swivel.setPower(0.0);}
 }
