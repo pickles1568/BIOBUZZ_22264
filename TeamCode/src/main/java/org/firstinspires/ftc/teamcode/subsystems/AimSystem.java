@@ -5,49 +5,47 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.Servo;
 
 @Configurable
 public class AimSystem {
 
     //EXPORTS
     public boolean CanSeeHive;
-    public float AngleToShoot;
     public float DistanceToShoot;
     public float ReqRPM;
 
-    // ---- Tunables (Panels can edit these live) ----
-    public static double encoderRangeDeg = 180;  // servo-shaft degrees covered by one full 0-3.3V sweep (Axon wraps every 180)
-    public static double gearRatio = 2.5;        // servo SHAFT rotations per 1 turret rotation (5 encoder wraps per turret turn)
-    public static double encoderDirection = -1;   // set to -1 if the angle counts down when the turret turns "positive"
-    public static double minAngle = -145;
-    public static double maxAngle = 35;
-    public static double KP = 0.0125;
+    // ---- Tunable (Panels can edit these live) ----
+    public static final double encoderRangeDeg = 180;  // servo-shaft degrees covered by one full 0-3.3V sweep (Axon wraps every 180)
+    public static final double gearRatio = 2.5;        // servo SHAFT rotations per 1 turret rotation (5 encoder wraps per turret turn)
+    public static final double encoderDirection = -1;   // set to -1 if the angle counts down when the turret turns "positive"
+    public static final double minAngle = -145;
+    public static final double maxAngle = 35;
+    public static final double KP = 0.0125;
 
     // Flip tuning
-    public static double limitMargin = 2;        // deg from a limit that counts as "at the limit"
-    public static double flipTxThreshold = 5;    // deg of tx pushing into a limit before we flip
-    public static double flipKP = 0.005;
-    public static double flipMaxPower = 0.8;
-    public static double flipMinPower = 0.08;    // so the CR servo still moves near the end of the sweep
-    public static double flipTolerance = 5;      // deg
-    public static double flipTimeoutMs = 4000;
-    public static double lostFlipWindowMs = 500; // only flip on a lost target if we saw it this recently
-    public static double manualOverride = 0.2;   // stick deflection that cancels a flip
+    public static final double limitMargin = 2;        // deg from a limit that counts as "at the limit"
+    public static final double flipTxThreshold = 5;    // deg of tx pushing into a limit before we flip
+    public static final double flipKP = 0.005;
+    public static final double flipMaxPower = 0.8;
+    public static final double flipMinPower = 0.08;    // so the CR servo still moves near the end of the sweep
+    public static final double flipTolerance = 5;      // deg
+    public static final double flipTimeoutMs = 4000;
+    public static final double lostFlipWindowMs = 500; // only flip on a lost target if we saw it this recently
+    public static final double manualOverride = 0.2;   // stick deflection that cancels a flip
 
     private static final int RedPipeline = 1;
     private static final int BluePipeline = 0;
 
     public double manualInfluence = 0;
 
-    CRServo Swivel;
-    AnalogInput SwivelEncoder;
-    Limelight3A LimeLight;
+    final CRServo Swivel;
+    final AnalogInput SwivelEncoder;
+    final Limelight3A LimeLight;
 
     // Encoder unwrapping state
     private double lastRawServoDeg;
     private double unwrappedServoDeg;
-    private double servoDegAtStart;
+    private final double servoDegAtStart;
 
     // Flip state
     private boolean flipping = false;
@@ -231,9 +229,6 @@ public class AimSystem {
         Swivel.setPower(Power);
     }
 
-    public float CalcRPM(float distance){
-        return 1700;   // TODO - replace w/ Trey's math
-    }
 
     public void stop() {Swivel.setPower(0.0);}
 }

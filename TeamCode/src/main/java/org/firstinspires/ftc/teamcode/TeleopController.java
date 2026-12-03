@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.helpers.Button;
 public class TeleopController {
 
     private final Robot robot;
-    private Follower follower;
+    final Follower follower;
 
     //Driver A buttons
     private final Button driverA;
@@ -25,14 +25,14 @@ public class TeleopController {
 
     //Driver B Buttons
     private final Button shooterB;
-    private final Button shooterRBump;
-    private final Button shooterLBump;
+    final Button shooterRBump;
+    final Button shooterLBump;
 
     private double headingOffset = 0.0;
-    private final Button shooterUpDPad;
-    private final Button shooterDownDPad;
+    final Button shooterUpDPad;
+    final Button shooterDownDPad;
     private final Button shooterX;
-    private final Button shooterBack;
+    final Button shooterBack;
 
     public TeleopController(Robot robot, Follower follower, Gamepad gamepad1, Gamepad gamepad2) {
         this.robot = robot;

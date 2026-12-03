@@ -2,10 +2,7 @@ package org.firstinspires.ftc.teamcode.teleop;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.helpers.Button;
 
-
-import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
@@ -21,7 +18,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @TeleOp(name = "Main TeleOp")
 public class TeleopMain extends OpMode {
 
-    private Follower follower;
+    Follower follower;
     Button btnA; Button btnB;
     Robot robot;
 

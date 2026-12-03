@@ -1,20 +1,13 @@
 package org.firstinspires.ftc.teamcode;
 import com.bylazar.configurables.annotations.Configurable;
-import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
 
-import static com.pedropathing.ivy.Scheduler.isScheduled;
-import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.conditional;
-import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
-import com.pedropathing.revhub.localizers.Encoder;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -29,31 +22,27 @@ import org.firstinspires.ftc.teamcode.subsystems.Turret;
 
 @Configurable
 public class Robot {
-    Boolean IsRedAlliance;
+    final Boolean IsRedAlliance;
 
     // Public as to allow outside reference (67)
-    public IntakeTransferManager IntakeManager;
-    public Turret PollenTurret;
-    public Turret NectarTurret;
-    public AimSystem aimSystem;
+    public final IntakeTransferManager IntakeManager;
+    public final Turret PollenTurret;
+    public final Turret NectarTurret;
+    public final AimSystem aimSystem;
 
-    public Command ToggleShooting;
-    public Command StartShooting;
-    public Command StopShooting;
-    public Command ToggleSpinUp;
+    public final Command ToggleShooting;
+    public final Command StartShooting;
+    public final Command StopShooting;
+    public final Command ToggleSpinUp;
 
-//    public Command ToggleKick;
-//    public Command ToggleForceKick;
 
-    public  Command ToggleGate;
+    public final Command ToggleGate;
 
-    public  double NectarGateSecondPos= 0.3;
-    public  double NectarGateFirstPos= 0.1;
 
-    public static  double StartingAngle = 10;
-    public HardwareMap hwMap;
+    public static final double StartingAngle = 10;
+    public final HardwareMap hwMap;
 
-    public Command ShootForMoment;
+    public final Command ShootForMoment;
     // Pass HardwareMap into the constructor
     public Robot(HardwareMap hwMap, Boolean IsRedAlliance){
         this.IsRedAlliance = IsRedAlliance;
@@ -104,7 +93,7 @@ public class Robot {
 
         // X: start a (speed-gated) kick, or stop kicking / cancel a queued kick
         ToggleGate = conditional(
-                () -> PollenTurret.IsOpen || PollenTurret.IsOpen,
+                () -> PollenTurret.IsOpen || NectarTurret.IsOpen,
                 closeAll, openAll);
 
         // Back: failsafe raw kick toggle,
