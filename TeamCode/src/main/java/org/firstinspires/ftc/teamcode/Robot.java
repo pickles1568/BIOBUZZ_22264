@@ -53,10 +53,10 @@ public class Robot {
                 hwMap.get(DcMotor.class, "transfer"),
                 hwMap.get(Servo.class, "flower"));
 
-        PollenTurret = new Turret(hwMap.get(DcMotorEx.class, "PollenTurret"),false, 3400,
+        PollenTurret = new Turret(hwMap.get(DcMotorEx.class, "PollenTurret"),true, 3400,
                                   hwMap.get(Servo.class, "pollenGate"),  0, 10);
 
-        NectarTurret = new Turret(hwMap.get(DcMotorEx.class, "NectarTurret"), true, 3550,
+        NectarTurret = new Turret(hwMap.get(DcMotorEx.class, "NectarTurret"), false, 3550,
                                   hwMap.get(Servo.class, "nectarGate"),  0, 10);
 
         aimSystem = new AimSystem(hwMap.get(CRServo.class, "Swivel"),
