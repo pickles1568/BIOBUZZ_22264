@@ -17,7 +17,7 @@ public class TestingScript extends OpMode {
 //    CRServo rbTurn;
 //    CRServo lfTurn;
 //    CRServo rfTurn;
-//    CRServo lbTn;
+//    CRServo lbTurn;
 
     DcMotor intake;
     DcMotor turret;
