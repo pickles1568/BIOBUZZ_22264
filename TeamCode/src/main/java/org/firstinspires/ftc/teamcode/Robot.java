@@ -44,7 +44,7 @@ public class Robot {
     private boolean flowerDown = false;
 
     private final double upFlowerPos = 0.2133;
-    private final double downFlowerPos = 0.5683;
+    private final double downFlowerPos = 0.55; //old: 0.5683
 
     public static final double StartingAngle = 10;
     public final HardwareMap hwMap;
