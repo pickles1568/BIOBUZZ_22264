@@ -25,6 +25,7 @@ public class TeleopController {
 
     //Driver B Buttons
     private final Button shooterB;
+    private final Button shooterY;
     final Button shooterRBump;
     final Button shooterLBump;
 
@@ -49,6 +50,7 @@ public class TeleopController {
 
         //Shooter Button Binding
         this.shooterB = new Button(() -> gamepad2.b);
+        this.shooterY = new Button(() -> gamepad2.y);
         this.shooterRBump = new Button(() -> gamepad2.right_bumper);
         this.shooterLBump = new Button(() -> gamepad2.left_bumper);
         this.shooterUpDPad = new Button(() -> gamepad2.dpad_up);
@@ -86,6 +88,6 @@ public class TeleopController {
         robot.aimSystem.manualInfluence = gamepad2.left_stick_x;
         if (shooterB.wasJustPressed())    schedule(robot.ToggleSpinUp);
         if (shooterX.wasJustPressed())    schedule(robot.ToggleGate);
-//        if (shooterBack.wasJustPressed()) schedule(robot.ToggleForceKick);
+        if (shooterY.wasJustPressed())    schedule(robot.ToggleFlower);
     }
 }

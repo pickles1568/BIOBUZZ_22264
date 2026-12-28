@@ -1,12 +1,12 @@
 package org.firstinspires.ftc.teamcode.testingScripts;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
+//import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.CRServo;
-@Disabled
+import com.qualcomm.robotcore.hardware.Servo;
+
 @TeleOp(name = "Testing Script", group = "2 - Testing")
 public class TestingScript extends OpMode {
     DcMotor rb;
@@ -14,10 +14,10 @@ public class TestingScript extends OpMode {
     DcMotor rf;
     DcMotor lb;
 
-    CRServo rbTurn;
-    CRServo lfTurn;
-    CRServo rfTurn;
-    CRServo lbTurn;
+//    CRServo rbTurn;
+//    CRServo lfTurn;
+//    CRServo rfTurn;
+//    CRServo lbTurn;
 
     DcMotor intake;
     DcMotor turret;
@@ -28,7 +28,7 @@ public class TestingScript extends OpMode {
     AnalogInput lbTurnEncoder;
 
     DcMotor Transfer;
-    CRServo PollenKicker;
+    Servo PollenGate;
 
 
     @Override
@@ -44,10 +44,10 @@ public class TestingScript extends OpMode {
         turret = hardwareMap.get(DcMotor.class, "PollenTurret");
 
         // Map continuous rotation servos using CRServo.class
-        rbTurn = hardwareMap.get(CRServo.class, "rbTurn");
-        lfTurn = hardwareMap.get(CRServo.class, "lfTurn");
-        rfTurn = hardwareMap.get(CRServo.class, "rfTurn");
-        lbTurn = hardwareMap.get(CRServo.class, "lbTurn");
+//        rbTurn = hardwareMap.get(CRServo.class, "rbTurn");
+//        lfTurn = hardwareMap.get(CRServo.class, "lfTurn");
+//        rfTurn = hardwareMap.get(CRServo.class, "rfTurn");
+//        lbTurn = hardwareMap.get(CRServo.class, "lbTurn");
 
         rbTurnEncoder = hardwareMap.get(AnalogInput.class, "rbTurnEncoder");
         lfTurnEncoder = hardwareMap.get(AnalogInput.class, "lfTurnEncoder");
@@ -55,26 +55,29 @@ public class TestingScript extends OpMode {
         lbTurnEncoder = hardwareMap.get(AnalogInput.class, "lbTurnEncoder");
 
         Transfer = hardwareMap.get(DcMotor.class, "transfer");
-        PollenKicker = hardwareMap.get(CRServo.class, "pollenKicker");
+        PollenGate = hardwareMap.get(Servo.class, "pollenGate");
     }
 
     @Override
     public void loop() {
         // Continuous rotation servos use setPower(-1.0 to 1.0)
         double turnPower = gamepad1.left_stick_x;
+        PollenGate.setPosition(PollenGate.getPosition() + (turnPower * 0.01));
+        telemetry.addData("Pollen Gate Positon", PollenGate.getPosition());
 
-        rbTurn.setPower(turnPower);
-        lfTurn.setPower(turnPower);
-        rfTurn.setPower(turnPower);
-        lbTurn.setPower(turnPower);
+//
+//        rbTurn.setPower(turnPower);
+//        lfTurn.setPower(turnPower);
+//        rfTurn.setPower(turnPower);
+//        lbTurn.setPower(turnPower);
 
         // Map left stick Y to motor power (negated so pushing up is forward)
-        double drivePower = -gamepad1.right_stick_y;
+        //double drivePower = -gamepad1.right_stick_y;
 
-        rb.setPower(drivePower);
-        lf.setPower(drivePower);
-        rf.setPower(drivePower);
-        lb.setPower(drivePower);
+//        rb.setPower(drivePower);
+//        lf.setPower(drivePower);
+//        rf.setPower(drivePower);
+//        lb.setPower(drivePower);
 
         intake.setPower(gamepad2.left_stick_y);
 
@@ -100,15 +103,13 @@ public class TestingScript extends OpMode {
             telemetry.addLine("(B) [Right Stick] Run Shooter");
         }
 
-        if(gamepad2.x) {
-            PollenKicker.setPower(1);
-            telemetry.addLine("Kicker Running");
-        }else{
-            PollenKicker.setPower(0);
-            telemetry.addLine("(X) Run Kicker");
-        }
-
-
+//        if(gamepad2.x) {
+//            PollenKicker.setPower(1);
+//            telemetry.addLine("Kicker Running");
+//        }else{
+//            PollenKicker.setPower(0);
+//            telemetry.addLine("(X) Run Kicker");
+//        }
 
         telemetry.update();
     }

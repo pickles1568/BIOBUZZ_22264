@@ -3,6 +3,7 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.Command;
 
 import static com.pedropathing.ivy.commands.Commands.conditional;
+import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.race;
@@ -29,6 +30,7 @@ public class Robot {
     public final Turret PollenTurret;
     public final Turret NectarTurret;
     public final AimSystem aimSystem;
+    public final Servo flower;
 
     public final Command ToggleShooting;
     public final Command StartShooting;
@@ -38,6 +40,11 @@ public class Robot {
 
     public final Command ToggleGate;
 
+    public final Command ToggleFlower;
+    private boolean flowerDown = false;
+
+    private final double upFlowerPos = 0.2133;
+    private final double downFlowerPos = 0.5683;
 
     public static final double StartingAngle = 10;
     public final HardwareMap hwMap;
@@ -48,16 +55,19 @@ public class Robot {
         this.IsRedAlliance = IsRedAlliance;
         this.hwMap = hwMap;
 
+        this.flower = hwMap.get(Servo.class, "flower");
+        this.flower.setPosition(upFlowerPos);
+
         IntakeManager = new IntakeTransferManager(
                 hwMap.get(DcMotor.class, "intake"),
                 hwMap.get(DcMotor.class, "transfer"),
                 hwMap.get(Servo.class, "flower"));
 
-        PollenTurret = new Turret(hwMap.get(DcMotorEx.class, "PollenTurret"),true, 3400,
-                                  hwMap.get(Servo.class, "pollenGate"),  0, 10);
+        PollenTurret = new Turret(hwMap.get(DcMotorEx.class, "PollenTurret"),false, 3400,
+                                  hwMap.get(Servo.class, "pollenGate"),   0.7961, 0.7056);
 
-        NectarTurret = new Turret(hwMap.get(DcMotorEx.class, "NectarTurret"), false, 3550,
-                                  hwMap.get(Servo.class, "nectarGate"),  0, 10);
+        NectarTurret = new Turret(hwMap.get(DcMotorEx.class, "NectarTurret"), false, 3750,
+                                  hwMap.get(Servo.class, "nectarGate"),  0.9833, 0.815 );
 
         aimSystem = new AimSystem(hwMap.get(CRServo.class, "Swivel"),
                                   hwMap.get(AnalogInput.class, "SwivelTurn"),
@@ -66,11 +76,14 @@ public class Robot {
         aimSystem.setStartAngle(StartingAngle);
 
         // Robot level commands
-
+        ToggleFlower = conditional(()->flowerDown,
+                instant(() -> {flower.setPosition(upFlowerPos); flowerDown = false;}),
+                instant(() -> {flower.setPosition(downFlowerPos); flowerDown = true;})
+        );
 
         Command spinUpAll = parallel(PollenTurret.SpinUp, NectarTurret.SpinUp);
-        Command openAll = parallel(PollenTurret.OpenGate, NectarTurret.OpenGate, IntakeManager.startTransfer);
-       Command closeAll = parallel(PollenTurret.CloseGate, NectarTurret.CloseGate, IntakeManager.stopTransfer);
+        Command openAll = parallel(PollenTurret.OpenGate, NectarTurret.OpenGate);//, IntakeManager.startTransfer);
+       Command closeAll = parallel(PollenTurret.CloseGate, NectarTurret.CloseGate);//, IntakeManager.stopTransfer);
 
 
         StartShooting = parallel(PollenTurret.StartShooting, NectarTurret.StartShooting);
@@ -88,6 +101,8 @@ public class Robot {
         );
 
 
+
+
         // B: spin up, or stop flywheel AND kicker
         ToggleSpinUp = conditional(() -> PollenTurret.IsShooting, StopShooting, spinUpAll);
 
@@ -96,8 +111,8 @@ public class Robot {
                 () -> PollenTurret.IsOpen || NectarTurret.IsOpen,
                 closeAll, openAll);
 
-        // Back: failsafe raw kick toggle,
-//        ToggleForceKick = conditional(() -> PollenTurret.IsKicking, stopKickAll, forceKickAll);
+        //innit commands
+        closeAll.schedule();
     }
     public Robot(HardwareMap hwMap) {this(hwMap, true);} //if no boolean passed in assume true
 
