@@ -64,7 +64,7 @@ public class TeleopController {
         if (driverA.wasJustPressed()) {            schedule(robot.IntakeManager.toggleIntakeMode);}
         if (driverB.wasJustPressed()) {            schedule(robot.IntakeManager.toggleReverseIntakeMode);}
         if (driverX.wasJustPressed()) {            schedule(robot.IntakeManager.toggleReverseIntake);}
-        if (driverY.wasJustPressed()) {            schedule(robot.IntakeManager.toggleHarvester);}
+        if (driverY.wasJustPressed())    schedule(robot.ToggleFlower);
 
         // Reset heading for field-centric mode
         if (driverResetHeading.wasJustPressed()) {
@@ -88,6 +88,6 @@ public class TeleopController {
         robot.aimSystem.manualInfluence = gamepad2.left_stick_x;
         if (shooterB.wasJustPressed())    schedule(robot.ToggleSpinUp);
         if (shooterX.wasJustPressed())    schedule(robot.ToggleGate);
-        if (shooterY.wasJustPressed())    schedule(robot.ToggleFlower);
+
     }
 }

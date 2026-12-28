@@ -60,8 +60,7 @@ public class Robot {
 
         IntakeManager = new IntakeTransferManager(
                 hwMap.get(DcMotor.class, "intake"),
-                hwMap.get(DcMotor.class, "transfer"),
-                hwMap.get(Servo.class, "flower"));
+                hwMap.get(DcMotor.class, "transfer"));
 
         PollenTurret = new Turret(hwMap.get(DcMotorEx.class, "PollenTurret"),false, 3400,
                                   hwMap.get(Servo.class, "pollenGate"),   0.7961, 0.7056);
